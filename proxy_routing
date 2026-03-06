@@ -1,0 +1,32 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+
+start() {
+    if ! grep -q "proxy_table" /etc/iproute2/rt_tables; then
+        echo "100 proxy_table" >> /etc/iproute2/rt_tables
+    fi
+
+    GW=$(ip route show dev apclix0 | grep "default via" | awk '{print $3}' | head -n 1)
+
+    if [ -n "$GW" ]; then
+        # 1145为yaml中routing-mark的参数,如修改routing-mark也要对应修改脚本
+        # apclix0为对应分流的设备名称
+        ip rule del fwmark 1145 table proxy_table 2>/dev/null
+        iptables -t nat -D POSTROUTING -o apclix0 -j MASQUERADE 2>/dev/null
+
+        ip rule add fwmark 1145 table proxy_table
+        ip route replace default via "$GW" dev apclix0 table proxy_table
+        iptables -t nat -A POSTROUTING -o apclix0 -j MASQUERADE
+        
+        logger "Proxy Routing: Route established via $GW (mark 1145)"
+    else
+        logger "Proxy Routing: apclix0 gateway not found, skipping."
+    fi
+}
+
+stop() {
+    ip rule del fwmark 1145 table proxy_table 2>/dev/null
+    ip route flush table proxy_table
+    iptables -t nat -D POSTROUTING -o apclix0 -j MASQUERADE 2>/dev/null
+}
