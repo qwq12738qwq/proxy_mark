@@ -21,6 +21,14 @@ chmod +x /etc/init.d/proxy_routing
 ````
 ln -sf /etc/init.d/proxy_routing /etc/hotplug.d/iface/device_proxy_routing
 ````
+## Yaml配置添加
+在节点下方追加以下内容
+````
+interface-name: apclix0  
+routing-mark: 1145
+````
+``interface-name``为网口设备名称  
+``routing-mark``为打标内容,脚本内为``1145``,如果修改此项,脚本也要对应修改打标内容,否则无法分流
 
 ## 使用nftables防火墙
 下载``nftables_proxy_routing``脚本,将含有``proxy_routing``命令全部更改为``nftables_proxy_routing``
