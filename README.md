@@ -23,7 +23,11 @@ ln -sf /etc/init.d/proxy_routing /etc/hotplug.d/iface/device_proxy_routing
 ````
 
 ## 脚本默认值
-防火墙打标值: 1145
-默认设备: apclix0
-在.yaml中配置对应的mark,设备名称
-如需修改,打开Shell脚本查看注释进行修改
+防火墙打标值: 1145  
+默认设备: apclix0  
+在.yaml中配置对应的mark,设备名称  
+如需修改,打开Shell脚本查看注释进行修改  
+
+## 脚本特性
+自动获取网关IP  
+设备重启规则自动刷新   
