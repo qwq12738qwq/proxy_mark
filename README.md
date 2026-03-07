@@ -1,2 +1,29 @@
-# proxy_mark
-识别打标记录,网口分流
+# 使用教程
+## device_proxy_routing
+将此热拔插响应脚本放入/etc/hotplug.d/iface/中
+如需要修改设备,在脚本内修改,已经做好对应注释
+## proxy_routing
+将此打标脚本放在/etc/init.d/中,其中对应的mark标注和设备可按照实际修改
+脚本内已做好对应注释
+
+## 赋予权限
+````
+chmod +x /etc/hotplug.d/iface/device_proxy_routing
+chmod +x /etc/init.d/proxy_routing
+````
+
+## 脚本自启动
+````
+/etc/init.d/proxy_routing enable
+````
+
+## 创建热拔插脚本链接
+````
+ln -sf /etc/init.d/proxy_routing /etc/hotplug.d/iface/device_proxy_routing
+````
+
+## 脚本默认值
+防火墙打标值: 1145
+默认设备: apclix0
+在.yaml中配置对应的mark,设备名称
+如需修改,打开Shell脚本查看注释进行修改
