@@ -1,0 +1,51 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+
+start() {
+    if ! grep -q "proxy_table" /etc/iproute2/rt_tables; then
+        echo "100 proxy_table" >> /etc/iproute2/rt_tables
+    fi
+    ###
+    # 1145为yaml中routing-mark的参数,如修改routing-mark也要对应修改fwmark之后的数值
+    # apclix0为对应分流的设备名称,如果想更改设备含有apclix0的都全部替换
+    ###
+    
+    ### -------------------------------------------------------------
+    # 重新设置MTU,追加MSS优化,防止使用手机热点导致网页无限加载的MTU黑洞
+    ip link set dev apclix0 mtu 1420
+    # 设备名称
+    nft delete rule inet fw4 forward oifname "apclix0" tcp flags syn / syn,rst tcp option maxseg size set rt mtu 2>/dev/null
+    # 设备名称
+    nft add rule inet fw4 forward oifname "apclix0" tcp flags syn / syn,rst tcp option maxseg size set rt mtu
+    ### -------------------------------------------------------------
+
+    GW=$(ip route show dev apclix0 | grep "default via" | awk '{print $3}' | head -n 1)
+
+    if [ -n "$GW" ]; then
+        # fwmark数值
+        ip rule del fwmark 1145 table proxy_table 2>/dev/null
+        # 设备名称
+        nft delete rule inet fw4 nat_postrouting oifname "apclix0" masquerade 2>/dev/null
+        # fwmark数值
+        ip rule add fwmark 1145 table proxy_table
+        # 设备名称
+        ip route replace default via "$GW" dev apclix0 table proxy_table
+        # 设备名称
+        nft add rule inet fw4 nat_postrouting oifname "apclix0" masquerade
+        # fwmark数值
+        logger "Proxy Routing: Route established via $GW (mark 1145)"
+    else
+        # 设备名称
+        logger "Proxy Routing: apclix0 gateway not found, skipping."
+    fi
+}
+
+stop() {
+    # fwmark数值
+    ip rule del fwmark 1145 table proxy_table 2>/dev/null
+    ip route flush table proxy_table
+    # 设备名称
+    nft delete rule inet fw4 nat_postrouting oifname "apclix0" masquerade 2>/dev/null
+    nft delete rule inet fw4 forward oifname "apclix0" tcp flags syn / syn,rst tcp option maxseg size set rt mtu 2>/dev/null
+}
