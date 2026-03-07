@@ -26,13 +26,13 @@ start() {
         # fwmark数值
         ip rule del fwmark 1145 table proxy_table 2>/dev/null
         # 设备名称
-        nft delete rule inet fw4 nat_postrouting oifname "apclix0" masquerade 2>/dev/null
+        nft delete rule inet fw4 srcnat oifname "apclix0" masquerade 2>/dev/null
         # fwmark数值
         ip rule add fwmark 1145 table proxy_table
         # 设备名称
         ip route replace default via "$GW" dev apclix0 table proxy_table
         # 设备名称
-        nft add rule inet fw4 nat_postrouting oifname "apclix0" masquerade
+        nft add rule inet fw4 srcnat oifname "apclix0" masquerade
         # fwmark数值
         logger "Proxy Routing: Route established via $GW (mark 1145)"
     else
@@ -46,6 +46,6 @@ stop() {
     ip rule del fwmark 1145 table proxy_table 2>/dev/null
     ip route flush table proxy_table
     # 设备名称
-    nft delete rule inet fw4 nat_postrouting oifname "apclix0" masquerade 2>/dev/null
+    nft delete rule inet fw4 srcnat oifname "apclix0" masquerade 2>/dev/null
     nft delete rule inet fw4 forward oifname "apclix0" tcp flags syn / syn,rst tcp option maxseg size set rt mtu 2>/dev/null
 }
